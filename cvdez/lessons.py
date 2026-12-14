@@ -187,8 +187,9 @@ def ranking_lesson(c: Context) -> None:
     u = c.ui
     u.heading("Lesson 7 of 10: Ranked vector options and why")
     u.say("Now CVD builds a complete design for several options (AAV and lentivirus; a strong promoter, a compact one, a "
-          "tumor-selective one) and scores each out of 100 on five criteria: packaging capacity (30), therapeutic "
-          "setting (25), expression pattern (20), insert vs vector genome (15) and vector safety (10). An option that "
+          "tumor-selective one) and scores each out of 100 on six criteria: packaging capacity (25), therapeutic "
+          "setting (20), expression pattern (20), insert vs vector genome (15), vector safety (10) and durability "
+          "against resistance (10). An option that "
           "does not fit scores 0 and is ranked last.")
     c.ranking = rank_vector_options(c.cfg, c.setting, optimize=True)
     u.raw(ranking_summary(c.ranking) + "\n\n" + options_table(c.ranking))

@@ -77,7 +77,7 @@ cvdez/      the tutorial
   coach.py    the coach window and the orange outline
   app.py      the real CVD window, with three small hooks that record what you have done
   lessons.py, ui.py, glossary.py   the text-only fallback tutorial and its bundled TCGA tumor file
-cvd/        the CVD engine the tutorial drives (a copy of CVD v1.2.0; the tutorial window IS this program's window)
+cvd/        the CVD engine the tutorial drives (a copy of CVD v1.3.1; the tutorial window IS this program's window)
 tests/      tests, including a simulated learner who builds and exports the example
 cvdez.pyz   the tutorial as a single runnable file
 ```

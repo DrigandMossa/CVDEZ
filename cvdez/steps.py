@@ -384,8 +384,9 @@ TOUR: List[Step] = [
     Step("opt-list", 1, "Ranked list", target="opt:list", tab="options", strategy=None,
          what="A table of options ordered best first, with Applicability (out of 100), Cassette size, Capacity and "
               "number of Changes.",
-         does="Click a row to see why it ranks where it does. Applicability adds five criteria: packaging capacity (30), "
-              "therapeutic setting (25), expression pattern (20), insert vs vector genome (15) and vector safety (10). "
+         does="Click a row to see why it ranks where it does. Applicability adds six criteria: packaging capacity (25), "
+              "therapeutic setting (20), expression pattern (20), insert vs vector genome (15), vector safety (10) and "
+              "durability against resistance (10). "
               "An option that does not fit scores 0.",
          why="The score is a way to compare layouts against each other using stated rules. It does not predict how well "
              "a therapy will work."),
