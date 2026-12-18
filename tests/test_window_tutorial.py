@@ -305,6 +305,62 @@ class Flow(Harness):
                                                                  if a.call == "loss"))
 
 
+class Widget:
+    """A stand-in widget that records its kind, its text, its children and where it was gridded."""
+
+    def __init__(self, kind, master=None, *a, **k):
+        self.kind, self.text, self.children, self.gridded = kind, k.get("text"), [], None
+        self._m = mock.MagicMock()
+        if isinstance(master, Widget):
+            master.children.append(self)
+
+    def __getattr__(self, name):
+        return getattr(self._m, name)
+
+    def winfo_children(self):
+        return list(self.children)
+
+    def grid(self, **k):
+        self.gridded = k
+
+
+class AneuploidyLayout(Harness):
+    def open_recorded(self):
+        ttk = self.tk.ttk
+        for kind in ("Frame", "Label", "Entry", "Combobox", "Checkbutton", "Button", "Scrollbar"):
+            getattr(ttk, kind).side_effect = lambda *a, kind=kind, **k: Widget(kind, *a, **k)
+        self.tk.Toplevel.side_effect = lambda *a, **k: Widget("Toplevel", None, **k)
+        self.app.open_aneuploidy()
+        return self.coach_mod.build_resolvers(self.app)
+
+    def test_every_analysis_window_target_finds_its_control(self):
+        from cvdez.steps import STEPS
+        resolvers = self.open_recorded()
+        want = {"an:row:1": ("Entry", None), "an:opts:1": ("Combobox", None), "an:opts:3": ("Combobox", None),
+                "an:opts:5": ("Entry", None), "an:opts:7": ("Entry", None), "an:opts:9": ("Entry", None),
+                "an:act:0": ("Checkbutton", "Centre log2 on median"), "an:act:1": ("Button", "Analyze"),
+                "an:bar:0": ("Button", "Use selected in vector designer"),
+                "an:arms": ("Frame", None), "an:recs": ("Frame", None)}
+        for s in STEPS:
+            if s.target.startswith("an:"):
+                self.assertIn(s.target, want, "step %s points at an untested target" % s.key)
+                w = resolvers[s.target]()
+                self.assertEqual((w.kind, w.text), want[s.target], "step %s outlines the wrong control" % s.key)
+
+    def test_analyze_sits_under_the_fields_not_beside_them(self):
+        resolvers = self.open_recorded()
+        analyze = resolvers["an:act:1"]()
+        opts = self.app.aneu.top.winfo_children()[1]
+        row = next(w for w in opts.children if analyze in w.children)
+        self.assertEqual(row.gridded["row"], 1)
+        fields = [w for w in opts.children if w is not row]
+        self.assertTrue(all(w.gridded["row"] == 0 for w in fields))
+        from cvdez.steps import STEPS
+        step = next(s for s in STEPS if s.key == "b-analyze")
+        self.assertEqual(step.target, "an:act:1")
+        self.assertIn("row under the fields", step.what)
+
+
 class CoachWindow(Harness):
     def make(self):
         return self.coach_mod.Coach(self.app, self.t)

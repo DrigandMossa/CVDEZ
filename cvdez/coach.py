@@ -58,10 +58,13 @@ def build_resolvers(app) -> Dict[str, Callable[[], object]]:
         R["opt:%d" % i] = lambda i=i: _child(top_row(), i)
     for i in range(4):
         R["opt:btn:%d" % i] = lambda i=i: _child(btn_row(), i)
-    # the aneuploidy window: row 0 = file row, row 1 = options row, row 7 = button bar
+    # the aneuploidy window: row 0 = file row, row 1 = options (six fields, then a frame holding the
+    # centre checkbox and Analyze on the row under them), row 7 = button bar
     R["an:row:1"] = lambda: _child(an_kids()[0], 1)
-    for i in (1, 3, 5, 7, 9, 11, 12, 13):
+    for i in (1, 3, 5, 7, 9, 11):
         R["an:opts:%d" % i] = lambda i=i: _child(an_kids()[1], i)
+    for i in (0, 1):
+        R["an:act:%d" % i] = lambda i=i: _child(_child(an_kids()[1], 12), i)
     R["an:bar:0"] = lambda: _child(an_kids()[7], 0)
     return R
 
